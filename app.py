@@ -24,9 +24,43 @@ INDIGO, TEAL, RED, GREEN, ORANGE, PINK, BLUE = (
 
 st.set_page_config(page_title="Zippto Night Owl", page_icon=":material/dark_mode:", layout="wide")
 
-st.markdown(
+if "appearance" not in st.session_state:
+    st.session_state["appearance"] = "Light"
+
+with st.sidebar:
+    st.segmented_control(
+        "Color mode",
+        ["Light", "Dark"],
+        default=st.session_state["appearance"],
+        key="appearance",
+    )
+
+dark_mode = st.session_state["appearance"] == "Dark"
+theme_css = (
     """
+      .hero { background: #16171F; border-color: #262833; color: #E9E9F1; }
+      .hero h1, .hero p, .hero .chip { color: #E9E9F1; }
+      .hero .chip { background: #1A1B24; border-color: #262833; }
+      .card { background: #16171F; border-color: #262833; color: #E9E9F1; }
+      .card .lab, .card .sub, .sec-note { color: #A4A5B8; }
+      body { background: #0B0C11; color: #E9E9F1; }
+    """
+    if dark_mode
+    else
+    """
+      .hero { background: #FFFFFF; border-color: #E4E4EC; color: #14151C; }
+      .hero h1, .hero p, .hero .chip { color: #14151C; }
+      .hero .chip { background: #F7F7FA; border-color: #E4E4EC; }
+      .card { background: #FFFFFF; border-color: #E4E4EC; color: #14151C; }
+      .card .lab, .card .sub, .sec-note { color: #71727F; }
+      body { background: #FFFFFF; color: #14151C; }
+    """
+)
+
+st.markdown(
+    f"""
     <style>
+      {theme_css}
       .hero {
         background: var(--background-color);
         border: 1px solid var(--border-color);
