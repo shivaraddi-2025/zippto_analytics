@@ -133,12 +133,73 @@ st.markdown(
             border: 1px solid __BORDER__; border-radius: 8px;
             font-size: .62rem; color: __TEXT__;
           }
+          [data-testid="stAppHeader"],
+          [data-testid="stToolbar"] {
+            background: __PAGE_BG__ !important;
+            color: __TEXT__ !important;
+          }
+          [data-baseweb="radio"] *,
+          [data-baseweb="tag"] *,
+          [role="radiogroup"] *,
+          [role="slider"] *,
+          [data-baseweb="slider"] *,
+          [data-baseweb="button"] *,
+          [data-baseweb="select"] *,
+          [data-baseweb="input"] *,
+          [data-testid="stDataFrame"] *,
+          [data-testid="stTable"] * {
+            color: __TEXT__ !important;
+          }
+          [data-baseweb="tag"] {
+            background: __SECONDARY_BG__ !important;
+            border: 1px solid __BORDER__ !important;
+            opacity: 1 !important;
+          }
+          [data-baseweb="input"],
+          [data-baseweb="select"] > div,
+          [data-baseweb="button"] {
+            background: __PANEL_BG__ !important;
+            border-color: __BORDER__ !important;
+            color: __TEXT__ !important;
+          }
+          [role="tab"] {
+            color: __TEXT__ !important;
+            opacity: .78;
+          }
+          [role="tab"][aria-selected="true"] {
+            color: __TEXT__ !important;
+            opacity: 1;
+            border-bottom-color: __TEXT__ !important;
+          }
+          [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
+            color: __TEXT__ !important;
+          }
+          [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+            color: __MUTED__ !important;
+            opacity: 1 !important;
+          }
+          [data-testid="stMetricLabel"],
+          [data-testid="stMetricValue"],
+          [data-testid="stMetricDelta"] {
+            color: __TEXT__ !important;
+          }
+          .card .lab { opacity: 1 !important; color: __MUTED__ !important; }
+          .card .sub { opacity: 1 !important; color: __MUTED__ !important; }
+          .hero p, .sec-note { opacity: 1 !important; color: __MUTED__ !important; }
+          .js-plotly-plot .xtick text,
+          .js-plotly-plot .ytick text,
+          .js-plotly-plot .legendtext,
+          .js-plotly-plot .gtitle,
+          .js-plotly-plot .axistext {
+            fill: __TEXT__ !important;
+          }
         </style>
         """
         .replace("__PAGE_BG__", page_bg)
         .replace("__PANEL_BG__", panel_bg)
         .replace("__SECONDARY_BG__", secondary_bg)
         .replace("__TEXT__", text)
+        .replace("__MUTED__", muted)
         .replace("__BORDER__", border)
     ),
     unsafe_allow_html=True,
