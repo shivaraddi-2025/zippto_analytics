@@ -75,6 +75,22 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# ----------------------------------------------------------------------------- sidebar brand
+with st.sidebar:
+    st.markdown(
+        """
+        <div style="display:flex;align-items:center;gap:.75rem;margin:.1rem 0 1.25rem;">
+          <div style="width:38px;height:38px;border-radius:11px;background:#242920;color:#fff;
+                      display:grid;place-items:center;font-weight:800;font-size:.9rem;">Z</div>
+          <div>
+            <div style="font-size:1rem;font-weight:750;line-height:1.15;">Zippto Night Owl</div>
+            <div style="font-size:.72rem;opacity:.65;margin-top:.18rem;">Late-night order analytics</div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 # ----------------------------------------------------------------------------- data
 @st.cache_data(show_spinner="Loading orders…")
