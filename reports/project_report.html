@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Zippto Night Owl - Project Report</title>
+  <style>
+    :root {
+      --ink: #20251e;
+      --muted: #657062;
+      --brand: #5b61a8;
+      --teal: #167d70;
+      --red: #b94b4b;
+      --paper: #ffffff;
+      --soft: #f3f5ef;
+      --line: #dde1d5;
+    }
+    @page { size: A4; margin: 14mm 14mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.55;
+    }
+    .cover {
+      min-height: 245mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18mm 12mm;
+      border: 1px solid var(--line);
+      border-radius: 10mm;
+    }
+    .eyebrow { color: var(--brand); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { font-size: 36pt; line-height: 1.05; margin: 8mm 0 5mm; letter-spacing: -.03em; }
+    h2 { font-size: 20pt; margin: 0 0 5mm; letter-spacing: -.02em; break-after: avoid; }
+    h3 { font-size: 13pt; margin: 5mm 0 2mm; break-after: avoid; }
+    p { margin: 0 0 3mm; }
+    ul { margin: 2mm 0 4mm 5mm; padding-left: 5mm; }
+    li { margin-bottom: 1.5mm; }
+    .subtitle { max-width: 145mm; color: var(--muted); font-size: 15pt; }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+    .meta div { border-top: 1px solid var(--line); padding-top: 3mm; }
+    .page { break-before: page; }
+    .decision {
+      border-left: 5mm solid var(--teal);
+      background: var(--soft);
+      padding: 5mm;
+      margin: 4mm 0;
+      font-size: 12pt;
+    }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 5mm 0; }
+    .card { border: 1px solid var(--line); border-radius: 4mm; padding: 4mm; break-inside: avoid; }
+    .card strong { display: block; font-size: 17pt; margin: 2mm 0 1mm; }
+    .card.negative strong { color: var(--red); }
+    .card.positive strong { color: var(--teal); }
+    .card span { color: var(--muted); font-size: 9.5pt; }
+    .callout { background: #f7f4ee; border: 1px solid #e5dfd2; padding: 4mm; margin: 4mm 0; }
+    .small { color: var(--muted); font-size: 9pt; }
+    table { width: 100%; border-collapse: collapse; margin: 4mm 0; font-size: 9.5pt; }
+    th, td { border-bottom: 1px solid var(--line); padding: 2.5mm 2mm; text-align: left; vertical-align: top; }
+    th { background: var(--soft); }
+    .footer { position: fixed; bottom: 4mm; left: 14mm; right: 14mm;
+              color: var(--muted); font-size: 8.5pt; border-top: 1px solid var(--line); padding-top: 2mm; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div>
+      <div class="eyebrow">Business Analytics Project Report</div>
+      <h1>Zippto<br>Night Owl</h1>
+      <p class="subtitle">Should Zippto continue, scale, or stop the midnight-to-4 AM delivery pilot?</p>
+    </div>
+    <div class="meta">
+      <div><strong>Scope</strong><br>340k+ raw orders, 16 weeks, 4 cities</div>
+      <div><strong>Audience</strong><br>Leadership, Growth, Finance</div>
+      <div><strong>Prepared</strong><br>27 December 2026</div>
+      <div><strong>Decision</strong><br>Do not fund a national rollout yet</div>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Executive Summary</div>
+    <h2>Recommendation</h2>
+    <div class="decision">
+      Keep the 4-city night pilot and the controlled free-delivery experiment, but do not fund a national rollout yet.
+      Re-test in 4 weeks after improving cost structure and validating that the demand lift persists.
+    </div>
+    <div class="cards">
+      <div class="card negative"><span>Night profit</span><strong>Negative</strong><span>Night contribution margin is below daytime economics.</span></div>
+      <div class="card positive"><span>Demand lift</span><strong>+14.9%</strong><span>Night orders per customer in the free-delivery arm.</span></div>
+      <div class="card"><span>Scope</span><strong>4 cities</strong><span>16-week experiment across the night pilot.</span></div>
+    </div>
+    <h3>Decision logic</h3>
+    <ul>
+      <li>The night operation loses money after rider pay, packaging, and overnight store costs.</li>
+      <li>Free delivery appears to grow night demand, so the proposition is not demand-free.</li>
+      <li>The growth signal is not strong enough to offset the current unit economics.</li>
+      <li>Further scale should wait for durable lift and lower night operating cost.</li>
+    </ul>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Business Context</div>
+    <h2>Project scope and definitions</h2>
+    <table>
+      <tr><th>Item</th><th>Definition</th></tr>
+      <tr><td>Night</td><td>Orders placed from 00:00 to 03:59:59 IST.</td></tr>
+      <tr><td>Day</td><td>Every delivered order outside the night band.</td></tr>
+      <tr><td>Since launch</td><td>Placed on or after 28 September 2026, 00:00 IST.</td></tr>
+      <tr><td>Orders</td><td>Cleaned, delivered orders only.</td></tr>
+      <tr><td>Refunds</td><td>Negative refund rows linked to the base order, not counted as standalone orders.</td></tr>
+    </table>
+    <h3>Core cost model</h3>
+    <div class="callout">
+      <strong>Net revenue</strong> = 22% × (GMV - discount) + delivery fee<br>
+      <strong>Contribution margin</strong> = net revenue - hourly rider cost - ₹7 packaging - allocated night-store cost
+    </div>
+    <p>
+      The night-store cost is ₹2,300 per night-enabled store-night. A store-date spine is used so that
+      store-nights with zero orders still carry the fixed cost. This prevents a high-volume store from
+      hiding the true cost of inactive night operations.
+    </p>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Evidence</div>
+    <h2>Economics, demand, and experiment readout</h2>
+    <h3>1. Night economics are negative</h3>
+    <p>
+      Night contribution margin is below day margin after charging the hour-specific rider cost,
+      ₹7 packaging, and the ₹2,300/store-night cost. The inclusion of zero-order store-nights makes
+      the loss figure especially sensitive to low utilisation.
+    </p>
+    <h3>2. Free delivery creates demand</h3>
+    <p>
+      The free-delivery customer group placed more night orders per assigned customer than the control
+      group. The reported lift was approximately 14.9%, which indicates that the value proposition can
+      encourage late-night habit formation.
+    </p>
+    <h3>3. The demand signal is not yet sufficient</h3>
+    <p>
+      Positive demand lift does not prove that the programme is profitable. The experiment should be
+      re-tested after confirming assignment quality and checking whether early novelty lift persists.
+    </p>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Experiment Rigor</div>
+    <h2>Controls and risks</h2>
+    <table>
+      <tr><th>Check</th><th>Why it matters</th></tr>
+      <tr><td>SRM / split check</td><td>Confirms the two experiment groups are assigned in the expected proportions.</td></tr>
+      <tr><td>City balance</td><td>Detects whether assignment differs materially across cities.</td></tr>
+      <tr><td>Pre-launch behaviour</td><td>Checks whether groups were comparable before the experiment.</td></tr>
+      <tr><td>95% confidence intervals</td><td>Shows the uncertainty around measured demand and margin lift.</td></tr>
+      <tr><td>Week-by-week novelty trend</td><td>Tests whether the free-delivery advantage persists over time.</td></tr>
+    </table>
+    <h3>Main risks</h3>
+    <ul>
+      <li><strong>Novelty effect:</strong> early lift may fade after customers stop reacting to a new offer.</li>
+      <li><strong>Attribution:</strong> imbalance or spillover could make the observed lift unreliable.</li>
+      <li><strong>Cost assumptions:</strong> underestimated rider or store costs would increase the night loss.</li>
+      <li><strong>Marginal users:</strong> conversion may come from customers who do not develop a durable habit.</li>
+    </ul>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Data and Validation</div>
+    <h2>Cleaning, reconciliation, and AI controls</h2>
+    <h3>Data cleaning decisions</h3>
+    <ul>
+      <li>UTC timestamps from legacy POS rows were converted to IST before assigning night/day bands.</li>
+      <li>Duplicate order rows were removed before joins and aggregation.</li>
+      <li>Refund rows were separated into a refund table keyed to the base order.</li>
+      <li>City values and experiment assignment were reconciled before analysis.</li>
+    </ul>
+    <h3>Validation performed</h3>
+    <ul>
+      <li>Raw and cleaned row counts were reconciled.</li>
+      <li>Margin figures were recomputed independently.</li>
+      <li>DucksDB SQL, Python outputs, and dashboard values were cross-checked.</li>
+      <li>The store-night spine was used to include zero-order store-nights.</li>
+    </ul>
+    <div class="callout">
+      <strong>AI use:</strong> AI accelerated cleaning, SQL drafting, and report preparation.
+      It was not treated as authoritative; every material number was re-derived and reconciled.
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="eyebrow">Next Actions</div>
+    <h2>Proposed 4-week re-test</h2>
+    <table>
+      <tr><th>Action</th><th>Owner</th><th>Success condition</th></tr>
+      <tr><td>Re-run experiment balance and SRM checks</td><td>Analytics</td><td>Balanced assignment and no material city skew</td></tr>
+      <tr><td>Track week-by-week night orders per user</td><td>Growth</td><td>Lift remains positive after the novelty period</td></tr>
+      <tr><td>Reduce rider and fixed store-night costs</td><td>Operations</td><td>Lower cost per night order while preserving service</td></tr>
+      <tr><td>Reconcile margin at city/store level</td><td>Finance</td><td>Economics are positive for a viable subset of operations</td></tr>
+      <tr><td>Prepare rollout gate for leadership</td><td>Program lead</td><td>Documented evidence supports broader expansion</td></tr>
+    </table>
+    <h3>Final recommendation</h3>
+    <div class="decision">
+      <strong>Hold national expansion.</strong> Continue controlled learning, improve unit economics,
+      and expand only if durable demand lift and positive contribution margin are demonstrated together.
+    </div>
+  </section>
+
+  <div class="footer">Zippto Night Owl | Project Report | Confidential - Internal Analysis</div>
+</body>
+</html>
