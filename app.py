@@ -36,54 +36,52 @@ with st.sidebar:
     )
 
 dark_mode = st.session_state["appearance"] == "Dark"
-theme_css = (
-    """
-      .hero { background: #16171F; border-color: #262833; color: #E9E9F1; }
-      .hero h1, .hero p, .hero .chip { color: #E9E9F1; }
-      .hero .chip { background: #1A1B24; border-color: #262833; }
-      .card { background: #16171F; border-color: #262833; color: #E9E9F1; }
-      .card .lab, .card .sub, .sec-note { color: #A4A5B8; }
-      body { background: #0B0C11; color: #E9E9F1; }
-    """
-    if dark_mode
-    else
-    """
-      .hero { background: #FFFFFF; border-color: #E4E4EC; color: #14151C; }
-      .hero h1, .hero p, .hero .chip { color: #14151C; }
-      .hero .chip { background: #F7F7FA; border-color: #E4E4EC; }
-      .card { background: #FFFFFF; border-color: #E4E4EC; color: #14151C; }
-      .card .lab, .card .sub, .sec-note { color: #71727F; }
-      body { background: #FFFFFF; color: #14151C; }
-    """
-)
+if dark_mode:
+    page_bg = "#0B0C11"
+    panel_bg = "#16171F"
+    secondary_bg = "#1A1B24"
+    text = "#E9E9F1"
+    muted = "#A4A5B8"
+    border = "#262833"
+else:
+    page_bg = "#FFFFFF"
+    panel_bg = "#FFFFFF"
+    secondary_bg = "#F7F7FA"
+    text = "#14151C"
+    muted = "#71727F"
+    border = "#E4E4EC"
 
 st.markdown(
     f"""
     <style>
-      {theme_css}
+      body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {{
+        background: {page_bg};
+        color: {text};
+      }}
       .hero {
-        background: var(--background-color);
-        border: 1px solid var(--border-color);
+        background: {panel_bg};
+        border: 1px solid {border};
         border-radius: 20px;
         padding: 32px 36px 28px;
-        color: var(--text-color);
+        color: {text};
         box-shadow: 0 14px 34px -22px rgba(20,21,28,.20);
         margin-bottom: 6px;
       }
-      .hero h1 { margin: 0; font-size: 2.1rem; font-weight: 750; letter-spacing: -.02em; color: var(--text-color); }
-      .hero p  { margin: .5rem 0 0; font-size: 1.02rem; opacity: .68; max-width: 64ch; color: var(--text-color); }
+      .hero h1 { margin: 0; font-size: 2.1rem; font-weight: 750; letter-spacing: -.02em; color: {text}; }
+      .hero p  { margin: .5rem 0 0; font-size: 1.02rem; opacity: .68; max-width: 64ch; color: {text}; }
       .hero .chips { margin-top: 1.15rem; display: flex; gap: .5rem; flex-wrap: wrap; }
       .hero .chip {
-        background: var(--secondary-background-color);
-        border: 1px solid var(--border-color);
+        background: {secondary_bg};
+        border: 1px solid {border};
         padding: .3rem .72rem; border-radius: 999px;
-        font-size: .78rem; font-weight: 550; color: var(--text-color);
+        font-size: .78rem; font-weight: 550; color: {text};
       }
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
               gap: .8rem; margin: .3rem 0 .5rem; }
       .card {
-        background: var(--background-color);
-        border: 1px solid var(--border-color);
+        background: {panel_bg};
+        border: 1px solid {border};
+        color: {text};
         border-radius: 14px;
         padding: 1rem 1.1rem 1.05rem;
         position: relative; overflow: hidden;
