@@ -15,6 +15,7 @@ import duckdb
 import pandas as pd
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -40,15 +41,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.get("/", include_in_schema=False)
-def root() -> dict[str, str]:
-    return {
-        "name": "Zippto Night Owl API",
-        "health": "/api/health",
-        "documentation": "/docs",
-    }
 
 
 def con() -> duckdb.DuckDBPyConnection:
@@ -371,3 +363,8 @@ def ask(q: str = "") -> dict[str, Any]:
         return {"columns": [], "rows": [], "hint": True}
     df = c.execute(sql).fetchdf()
     return {"columns": list(df.columns), "rows": _records(df), "hint": False}
+
+
+FRONTEND_DIST = ROOT / "frontend" / "dist"
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
