@@ -1,0 +1,3 @@
+night_buyer,day_orders,day_users,day_gmv,day_orders_per_user,label
+False,113541,28612,65337998.5,3.9683000139801483,non_night_buyer
+True,30842,7740,17725652.68,3.9847545219638243,night_buyer

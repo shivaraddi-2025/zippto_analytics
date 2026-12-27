@@ -1,0 +1,7 @@
+issue,affected_rows,fix,before_count,after_count
+duplicate_order_rows,3702,drop duplicates on order_id (keep first),340249,336547
+utc_timestamps,102224,convert UTC->IST (+05:30) before night/day bucketing,340249,340249
+city_spelling_variants,57029,normalize to 4 canonical cities,340249,340249
+test_orders,900,exclude is_test == True,340249,339349
+refund_negative_rows,10005,"separate, link by base order_id, not standalone orders",340249,340249
+non_delivered_orders,8661,keep DELIVERED only,340249,316981
