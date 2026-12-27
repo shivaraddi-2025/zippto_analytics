@@ -93,6 +93,46 @@ st.markdown(
           .sec .t { font-size: 1.08rem; font-weight: 650; }
           .sec-note { opacity: .6; font-size: .85rem;
                       margin: .15rem 0 .7rem 2.15rem; max-width: 82ch; }
+          [data-testid="stSidebar"] .stMarkdown,
+          [data-testid="stSidebar"] p,
+          [data-testid="stSidebar"] label,
+          [data-testid="stAppViewContainer"] .stMarkdown,
+          [data-testid="stAppViewContainer"] .stMarkdown p,
+          [data-testid="stCaptionContainer"],
+          [data-testid="stWidgetLabel"],
+          [data-testid="stWidgetLabel"] p,
+          [data-testid="stDataFrame"] th,
+          [data-testid="stDataFrame"] td,
+          h1, h2, h3, h4, h5, h6, p, label, th, td {
+            color: __TEXT__ !important;
+          }
+          [data-testid="stSidebar"] [data-testid="stWidgetLabel"] {
+            color: __TEXT__ !important;
+            opacity: .82;
+          }
+          [data-testid="stDataFrame"] {
+            background: __PANEL_BG__;
+            color: __TEXT__;
+            border: 1px solid __BORDER__;
+            border-radius: 12px;
+          }
+          [data-testid="stDataFrame"] th {
+            background: __SECONDARY_BG__ !important;
+          }
+          .sidebar-nav { display: flex; flex-direction: column; gap: 4px; margin: .15rem 0 1.25rem; }
+          .sidebar-nav-item {
+            display: flex; align-items: center; gap: 10px; min-height: 42px;
+            padding: 7px 10px; border: 1px solid transparent; border-radius: 10px;
+            color: __TEXT__; font-size: .82rem; font-weight: 650;
+          }
+          .sidebar-nav-item.active {
+            background: __SECONDARY_BG__; border-color: __BORDER__; color: __TEXT__;
+          }
+          .sidebar-nav-num {
+            width: 28px; height: 28px; display: grid; place-items: center;
+            border: 1px solid __BORDER__; border-radius: 8px;
+            font-size: .62rem; color: __TEXT__;
+          }
         </style>
         """
         .replace("__PAGE_BG__", page_bg)
@@ -119,12 +159,20 @@ with st.sidebar:
         """,
         unsafe_allow_html=True,
     )
-    st.radio(
-        "Navigation",
-        ["Overview", "Free-delivery test", "Data cleaning", "The 12 questions", "Extra analysis", "Ask the data"],
-        key="dashboard-nav",
-        label_visibility="collapsed",
+    nav_items = [
+        ("01", "Overview"),
+        ("02", "Free-delivery test"),
+        ("03", "Data cleaning"),
+        ("04", "The 12 questions"),
+        ("05", "Extra analysis"),
+        ("06", "Ask the data"),
+    ]
+    nav_html = "".join(
+        f'<div class="sidebar-nav-item{" active" if i == 0 else ""}">'
+        f'<span class="sidebar-nav-num">{num}</span><span>{label}</span></div>'
+        for i, (num, label) in enumerate(nav_items)
     )
+    st.markdown(f'<div class="sidebar-nav">{nav_html}</div>', unsafe_allow_html=True)
 
 
 # ----------------------------------------------------------------------------- data
