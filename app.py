@@ -256,20 +256,7 @@ st.markdown(
 )
 
 # ----------------------------------------------------------------------------- the answer
-nd = load_csv(CLEAN / "margin_night_day.csv")
 exp = load_csv(CLEAN / "experiment_results.csv")
-night_cm = float(nd.loc[nd["band"] == "night", "cm_per_order"].iloc[0]) if not nd.empty else -21.52
-day_cm = float(nd.loc[nd["band"] == "day", "cm_per_order"].iloc[0]) if not nd.empty else 97.17
-lift = float(exp.loc[exp["metric"] == "freq_per_user", "lift_pct"].iloc[0]) if not exp.empty else 14.85
-
-grid([
-    card("A night order makes", f"₹{night_cm:,.0f}", "loses money", RED,
-         "Profit per night order after rider pay, packaging and overnight store costs."),
-    card("A day order makes", f"₹{day_cm:,.0f}", "healthy", GREEN,
-         "Profit per daytime order on the same basis."),
-    card("Free delivery grew night orders", f"+{lift:.1f}%", "per customer", INDIGO,
-         "Change in night orders per customer versus the control group."),
-])
 
 # ----------------------------------------------------------------------------- sidebar
 with st.sidebar:
@@ -298,6 +285,33 @@ if f.empty:
     st.warning("No orders match these filters. Widen them on the left.", icon=":material/filter_alt_off:")
     st.stop()
 
+# Filter-aware headline and night/day values
+night_f = f[f["is_night"]]
+day_f = f[~f["is_night"]]
+night_store_nights = (
+    night_f[[ "store_id", "ist_date"]].drop_duplicates().shape[0]
+    if {"store_id", "ist_date"}.issubset(night_f.columns)
+    else 0
+)
+night_raw_cm = float(night_f["cm"].mean()) if not night_f.empty else 0.0
+night_store_cost_per_order = (
+    NIGHT_STORE_COST * night_store_nights / len(night_f)
+    if not night_f.empty and night_store_nights
+    else 0.0
+)
+night_cm = night_raw_cm - night_store_cost_per_order
+day_cm = float(day_f["cm"].mean()) if not day_f.empty else 0.0
+lift = float(exp.loc[exp["metric"] == "freq_per_user", "lift_pct"].iloc[0]) if not exp.empty else 14.85
+
+grid([
+    card("A night order makes", f"₹{night_cm:,.0f}", "loses money" if night_cm < 0 else "profitable", RED if night_cm < 0 else GREEN,
+         "Profit per night order after rider pay, packaging and allocated night-store cost."),
+    card("A day order makes", f"₹{day_cm:,.0f}", "healthy" if day_cm >= 0 else "loses money", GREEN if day_cm >= 0 else RED,
+         "Profit per daytime order on the same basis."),
+    card("Free delivery grew night orders", f"+{lift:.1f}%", "per customer", INDIGO,
+         "Change in night orders per customer versus the control group."),
+])
+
 # ----------------------------------------------------------------------------- KPIs
 repeat = f.groupby("customer_id").size()
 on_time = (f["delivered_minutes"] <= f["promised_minutes"]).mean()
@@ -313,13 +327,31 @@ grid([
 ])
 
 # ----------------------------------------------------------------------------- night vs day
-if not nd.empty:
+filtered_nd = pd.DataFrame([
+    {
+        "band": "night",
+        "orders": len(night_f),
+        "cm_per_order": night_cm,
+        "night_store_cost": NIGHT_STORE_COST * night_store_nights,
+        "total_cm": night_cm * len(night_f),
+        "zero_order_store_nights": 0,
+    },
+    {
+        "band": "day",
+        "orders": len(day_f),
+        "cm_per_order": day_cm,
+        "night_store_cost": 0.0,
+        "total_cm": day_cm * len(day_f),
+        "zero_order_store_nights": 0,
+    },
+])
+if not filtered_nd.empty:
     sec("1", "Where is the money made — night or day?",
         "Each bar is the profit (or loss) from a single order. Below zero means that order type loses money.",
         INDIGO)
     e1, e2 = st.columns([1, 1])
     with e1:
-        show = nd.rename(columns={"band": "Time of day", "orders": "Orders",
+        show = filtered_nd.rename(columns={"band": "Time of day", "orders": "Orders",
                                   "cm_per_order": "Profit / order",
                                   "night_store_cost": "Overnight store cost", "total_cm": "Total profit",
                                   "zero_order_store_nights": "Store-nights with no orders"})
@@ -330,7 +362,7 @@ if not nd.empty:
                                     "Overnight store cost": st.column_config.NumberColumn(format="₹%,.0f"),
                                     "Orders": st.column_config.NumberColumn(format="%,d")})
     with e2:
-        bar = nd.assign(band=nd["band"].str.title())
+        bar = filtered_nd.assign(band=filtered_nd["band"].str.title())
         fig = px.bar(bar, x="band", y="cm_per_order", color="band", text_auto=".2f",
                      color_discrete_map={"Night": INDIGO, "Day": TEAL},
                      labels={"band": "", "cm_per_order": "Profit per order (₹)"})
@@ -338,7 +370,30 @@ if not nd.empty:
         st.plotly_chart(fig, alt="Profit per order, night versus day")
 
 # ----------------------------------------------------------------------------- by city
-citycm = load_csv(CLEAN / "margin_by_city.csv")
+city_rows = []
+for city_name, city_frame in f.groupby("city"):
+    city_night = city_frame[city_frame["is_night"]]
+    city_day = city_frame[~city_frame["is_night"]]
+    city_night_store_nights = (
+        city_night[[ "store_id", "ist_date"]].drop_duplicates().shape[0]
+        if {"store_id", "ist_date"}.issubset(city_night.columns)
+        else 0
+    )
+    city_night_cost = (
+        NIGHT_STORE_COST * city_night_store_nights / len(city_night)
+        if not city_night.empty and city_night_store_nights
+        else 0.0
+    )
+    city_rows.append({
+        "city": city_name,
+        "night_cm_per_order": (
+            float(city_night["cm"].mean()) - city_night_cost
+            if not city_night.empty
+            else 0.0
+        ),
+        "day_cm_per_order": float(city_day["cm"].mean()) if not city_day.empty else 0.0,
+    })
+citycm = pd.DataFrame(city_rows)
 if not citycm.empty:
     sec("2", "Which cities lose the most at night?",
         "Bars going below zero are cities where night orders lose money. The daytime bar is shown for contrast.",
