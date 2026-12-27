@@ -159,20 +159,13 @@ with st.sidebar:
         """,
         unsafe_allow_html=True,
     )
-    nav_items = [
-        ("01", "Overview"),
-        ("02", "Free-delivery test"),
-        ("03", "Data cleaning"),
-        ("04", "The 12 questions"),
-        ("05", "Extra analysis"),
-        ("06", "Ask the data"),
-    ]
-    nav_html = "".join(
-        f'<div class="sidebar-nav-item{" active" if i == 0 else ""}">'
-        f'<span class="sidebar-nav-num">{num}</span><span>{label}</span></div>'
-        for i, (num, label) in enumerate(nav_items)
+    page = st.radio(
+        "Navigation",
+        ["01  Overview", "02  Free-delivery test", "03  Data cleaning",
+         "04  The 12 questions", "05  Extra analysis", "06  Ask the data"],
+        key="dashboard-page",
+        label_visibility="collapsed",
     )
-    st.markdown(f'<div class="sidebar-nav">{nav_html}</div>', unsafe_allow_html=True)
 
 
 # ----------------------------------------------------------------------------- data
@@ -283,6 +276,115 @@ if groups and not assign.empty:
 
 if f.empty:
     st.warning("No orders match these filters. Widen them on the left.", icon=":material/filter_alt_off:")
+    st.stop()
+
+current_page = page.split("  ", 1)[1]
+
+if current_page != "Overview":
+    if current_page == "Free-delivery test":
+        st.title("Free-delivery test", icon=":material/science:")
+        st.caption("Half of the night customers received free delivery; the control group did not.")
+        if not exp.empty:
+            def exp_row(metric):
+                rows = exp[exp["metric"] == metric]
+                return rows.iloc[0] if not rows.empty else None
+
+            fq = exp_row("freq_per_user")
+            aov = exp_row("aov_night")
+            mg = exp_row("margin_per_night_order")
+            srm = exp_row("srm_chi2")
+            grid([
+                card("Was the test fair?", f"{srm['p_value']:.3f}" if srm is not None else "n/a",
+                     "split check (want > 0.05)", GREEN),
+                card("Night orders / customer", f"{fq['lift_pct']:+.1f}% " if fq is not None else "n/a",
+                     "vs control", INDIGO),
+                card("Average night order value", f"{aov['lift_pct']:+.1f}% " if aov is not None else "n/a",
+                     "vs control", BLUE),
+                card("Profit / night order", f"{mg['lift_pct']:+.1f}% " if mg is not None else "n/a",
+                     "vs control", RED),
+            ])
+            summary = exp[["metric", "free", "control", "lift_pct", "p_value"]].copy()
+            st.dataframe(summary, hide_index=True, alt="Free-delivery experiment comparison")
+        nov = load_csv(CLEAN / "experiment_novelty.csv")
+        if not nov.empty:
+            nl = nov.melt(id_vars="week", var_name="group", value_name="per_user")
+            fig = px.line(nl, x="week", y="per_user", color="group", markers=True,
+                          color_discrete_map={"free_delivery": INDIGO, "control": TEAL},
+                          labels={"week": "Week", "per_user": "Night orders per customer", "group": ""})
+            fig.update_layout(margin=dict(t=10, b=10), plot_bgcolor="rgba(0,0,0,0)")
+            st.plotly_chart(fig, alt="Free-delivery experiment trend")
+
+    elif current_page == "Data cleaning":
+        st.title("Data cleaning", icon=":material/fact_check:")
+        meta = load_meta()
+        if meta:
+            grid([
+                card("Raw rows read", f"{meta.get('raw_rows', 0):,}", "from source", INDIGO),
+                card("Duplicates removed", f"{meta.get('duplicate_rows_removed', 0):,}", "removed", RED),
+                card("UTC rows fixed", f"{meta.get('utc_rows', 0):,}", "converted to IST", ORANGE),
+                card("Clean orders", f"{meta.get('delivered_orders', 0):,}", "used in analysis", GREEN),
+            ])
+        audit = load_csv(QUAL / "data_quality_audit.csv")
+        if not audit.empty:
+            st.dataframe(audit, hide_index=True, alt="Data-quality audit")
+
+    elif current_page == "The 12 questions":
+        st.title("The 12 questions", icon=":material/quiz:")
+        ans = load_csv(CLEAN / "answers.csv")
+        if not ans.empty:
+            ans = ans.copy()
+            ans["answer"] = ans["answer"].map(pretty_answer)
+            st.dataframe(
+                ans[["question_no", "question", "answer"]].rename(
+                    columns={"question_no": "#", "question": "Question", "answer": "Answer"}),
+                hide_index=True,
+                alt="The 12 business questions and answers",
+            )
+
+    elif current_page == "Extra analysis":
+        st.title("Extra analysis", icon=":material/auto_graph:")
+        b1 = load_csv(CLEAN / "bonus_night_users_daytime.csv")
+        if not b1.empty:
+            st.subheader("Night buyers in the day")
+            st.dataframe(b1, hide_index=True, alt="Night buyers daytime behaviour")
+        fc = load_csv(CLEAN / "bonus_night_forecast.csv")
+        if not fc.empty:
+            fig = px.line(fc, x="ist_date", y="forecast_night_orders",
+                          labels={"ist_date": "", "forecast_night_orders": "Night orders"})
+            fig.update_traces(line_color=INDIGO)
+            fig.update_layout(margin=dict(t=20, b=10), plot_bgcolor="rgba(0,0,0,0)")
+            st.plotly_chart(fig, alt="Four-week night-order forecast")
+
+    elif current_page == "Ask the data":
+        st.title("Ask the data", icon=":material/chat:")
+        q = st.text_input("Ask a question", placeholder="e.g. refund rate")
+        if q:
+            ql = q.lower()
+            pq = (CLEAN / "orders_clean.parquet").as_posix()
+            rq = (CLEAN / "refunds.parquet").as_posix()
+            sql = None
+            if "refund" in ql:
+                sql = (
+                    f"WITH g AS (SELECT CASE WHEN is_night THEN 'night' ELSE 'day' END band, SUM(gmv) pos "
+                    f"FROM read_parquet('{pq}') WHERE is_since_launch GROUP BY 1), "
+                    f"r AS (SELECT CASE WHEN date_part('hour', created_at_ist) BETWEEN 0 AND 3 THEN 'night' ELSE 'day' END band, "
+                    f"SUM(refund_gmv) ref FROM read_parquet('{rq}') GROUP BY 1) "
+                    f"SELECT g.band, ROUND(100.0 * r.ref / g.pos, 2) AS refund_rate_pct "
+                    f"FROM g JOIN r USING (band)")
+            elif "city" in ql:
+                sql = (
+                    f"SELECT city, ROUND(AVG(gmv), 2) AS average_order, ROUND(SUM(gmv), 2) AS sales "
+                    f"FROM read_parquet('{pq}') WHERE is_since_launch GROUP BY city ORDER BY sales DESC")
+            elif "night" in ql and "share" in ql:
+                sql = (
+                    f"SELECT ROUND(100.0 * SUM(CASE WHEN is_night THEN 1 ELSE 0 END) / COUNT(*), 2) AS night_share_pct "
+                    f"FROM read_parquet('{pq}') WHERE is_since_launch")
+            if sql:
+                con = duckdb.connect()
+                st.dataframe(con.execute(sql).fetchdf(), hide_index=True, alt="Answer to your question")
+            else:
+                st.info("Try: 'refund rate', 'average order by city', or 'night share'.",
+                         icon=":material/lightbulb:")
     st.stop()
 
 # Filter-aware headline and night/day values
