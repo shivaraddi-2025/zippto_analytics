@@ -28,29 +28,28 @@ st.markdown(
     """
     <style>
       .hero {
-        background:
-          radial-gradient(90% 140% at 6% 0%, #7C7CF0 0%, rgba(124,124,240,0) 58%),
-          linear-gradient(115deg, #5B5BD6 0%, #4A49BE 58%, #0F9D8A 145%);
+        background: var(--background-color);
+        border: 1px solid var(--border-color);
         border-radius: 20px;
         padding: 32px 36px 28px;
-        color: #fff;
-        box-shadow: 0 14px 34px -16px rgba(91, 91, 214, .65);
+        color: var(--text-color);
+        box-shadow: 0 14px 34px -22px rgba(20,21,28,.20);
         margin-bottom: 6px;
       }
-      .hero h1 { margin: 0; font-size: 2.1rem; font-weight: 700; letter-spacing: -.02em; color: #fff; }
-      .hero p  { margin: .5rem 0 0; font-size: 1.02rem; color: rgba(255,255,255,.92); max-width: 64ch; }
+      .hero h1 { margin: 0; font-size: 2.1rem; font-weight: 750; letter-spacing: -.02em; color: var(--text-color); }
+      .hero p  { margin: .5rem 0 0; font-size: 1.02rem; opacity: .68; max-width: 64ch; color: var(--text-color); }
       .hero .chips { margin-top: 1.15rem; display: flex; gap: .5rem; flex-wrap: wrap; }
       .hero .chip {
-        background: rgba(255,255,255,.16);
-        border: 1px solid rgba(255,255,255,.3);
+        background: var(--secondary-background-color);
+        border: 1px solid var(--border-color);
         padding: .3rem .72rem; border-radius: 999px;
-        font-size: .78rem; font-weight: 550; color: #fff;
+        font-size: .78rem; font-weight: 550; color: var(--text-color);
       }
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
               gap: .8rem; margin: .3rem 0 .5rem; }
       .card {
-        background: var(--secondary-background-color);
-        border: 1px solid rgba(128,128,128,.22);
+        background: var(--background-color);
+        border: 1px solid var(--border-color);
         border-radius: 14px;
         padding: 1rem 1.1rem 1.05rem;
         position: relative; overflow: hidden;
@@ -70,6 +69,14 @@ st.markdown(
       .sec .t { font-size: 1.08rem; font-weight: 650; }
       .sec-note { opacity: .6; font-size: .85rem; margin: .15rem 0 .7rem 2.15rem; max-width: 82ch; }
       .answer { font-size: 1.02rem; line-height: 1.6; }
+      .st-key-dashboard-nav { margin: .15rem 0 1.25rem; }
+      .st-key-dashboard-nav [role="radiogroup"] { gap: .35rem; }
+      .st-key-dashboard-nav [role="radiogroup"] label {
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: .42rem .55rem;
+        min-height: 42px;
+      }
     </style>
     """,
     unsafe_allow_html=True,
@@ -89,6 +96,12 @@ with st.sidebar:
         </div>
         """,
         unsafe_allow_html=True,
+    )
+    st.radio(
+        "Navigation",
+        ["Overview", "Free-delivery test", "Data cleaning", "The 12 questions", "Extra analysis", "Ask the data"],
+        key="dashboard-nav",
+        label_visibility="collapsed",
     )
 
 
