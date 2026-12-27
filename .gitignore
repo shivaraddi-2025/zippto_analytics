@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 data/raw/*
 !data/raw/
+!data/raw/orders.csv
 !data/raw/cost_rider_by_hour.csv
 !data/raw/experiment_assignment.csv
 !data/raw/stores.csv
